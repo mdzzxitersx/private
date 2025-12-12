@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>INSANITY PRO</title>
+<style>
+:root{
+  --bg:#04030a;
+  --accent:#7c3cff;
+  --accent-2:#a64dff;
+  --glass: rgba(255,255,255,0.03);
+  --muted:#c8baff;
+  --text:#eae6ff;
+  --notif-bg: rgba(20,20,30,0.98);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+html,body{height:100%}
+body{
+  background:var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+  padding:24px;
+}
+
+/* Canvas background */
+canvas#bg{
+  position:fixed; inset:0; width:100%; height:100%; z-index:0;
+}
+
+/* Shell */
+.container{
+  position:relative; z-index:6; max-width:1100px; margin:0 auto;
+}
+
+/* Top header */
+.header{
+  display:flex; justify-content:space-between; align-items:center;
+  background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+  padding:16px; border-radius:12px; border:1px solid rgba(255,255,255,0.04);
+  box-shadow:0 16px 40px rgba(124,60,255,0.06); margin-bottom:18px;
+}
+.brand{display:flex;gap:12px;align-items:center}
+.badge{width:52px;height:52px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2)); font-weight:900; color:#fff; box-shadow:0 18px 50px rgba(124,60,255,0.08)}
+.brand .title{font-size:18px;font-weight:900;color:var(--accent)}
+.brand .sub{font-size:12px;color:var(--muted)}
+
+/* Header right: device */
+.header-right{ text-align:right; font-size:13px; color:var(--muted) }
+.header-right b{ display:block; color:var(--text); font-weight:800; margin-top:6px; }
+
+/* Login card */
+.login-card{
+  background:var(--glass); border:1px solid rgba(124,60,255,0.12);
+  padding:20px; border-radius:12px; box-shadow:0 18px 40px rgba(124,60,255,0.05);
+  margin-bottom:18px;
+}
+.login-card h2{ color:var(--accent); font-size:20px; font-weight:900; margin-bottom:8px }
+.lead{ font-size:13px; color:var(--muted); margin-bottom:12px }
+
+.field{ margin-bottom:12px }
+.field label{ display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:700 }
+.field input{
+  width:100%; padding:12px 14px; border-radius:10px; background:rgba(0,0,0,0.28);
+  border:1px solid rgba(255,255,255,0.04); color:var(--text); outline:none;
+}
+.field input:focus{ box-shadow:0 8px 28px rgba(124,60,255,0.06); border-color:rgba(124,60,255,0.18) }
+
+.row{ display:flex; gap:10px; align-items:center }
+.btn{ padding:10px 14px; border-radius:10px; border:none; cursor:pointer; font-weight:800 }
+.btn-primary{ background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#fff; box-shadow:0 12px 30px rgba(124,60,255,0.06) }
+.btn-ghost{ background:transparent; color:var(--muted); border:1px solid rgba(255,255,255,0.04) }
+
+/* Panel */
+.panel{ display:none; padding:16px; background:var(--glass); border-radius:12px; border:1px solid rgba(255,255,255,0.04); box-shadow:0 18px 40px rgba(124,60,255,0.05) }
+.panel h2{ color:var(--accent); font-size:18px; font-weight:900; margin-bottom:12px }
+
+/* Grid 2 columns layout B */
+.grid{
+  display:grid; grid-template-columns: 1fr 1fr; gap:14px;
+}
+@media(max-width:860px){ .grid{ grid-template-columns:1fr } }
+
+/* Feature card - with glow */
+.card{
+  background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.008));
+  border:1px solid #7c3cff55;
+  padding:13px;
+  border-radius:12px;
+  display:flex; flex-direction:column; gap:10px;
+  box-shadow:
+    0 0 12px rgba(124,60,255,0.55),
+    inset 0 0 14px rgba(124,60,255,0.35);
+  transition:0.25s;
+}
+.card:hover{
+  box-shadow:
+    0 0 18px rgba(148,84,255,0.85),
+    inset 0 0 18px rgba(148,84,255,0.5);
+  transform:translateY(-2px);
+}
+.card .title{ font-weight:800; color:var(--accent); font-size:14px }
+.card .desc{ font-size:12px; color:var(--muted) }
+
+/* Toggle small */
+.toggle{
+  width:46px; height:26px; border-radius:16px; background:rgba(255,255,255,0.02);
+  border:1px solid rgba(255,255,255,0.04); position:relative; cursor:pointer;
+}
+.knob{ width:18px; height:18px; border-radius:50%; background:#fff; position:absolute; top:4px; left:4px; transition:left .18s; box-shadow:0 4px 12px rgba(0,0,0,0.3) }
+.toggle.on{ background:linear-gradient(90deg,var(--accent),var(--accent-2)); box-shadow:0 8px 24px rgba(124,60,255,0.06) }
+.toggle.on .knob{ left:24px }
+
+/* slider small */
+.slider{ width:100%; height:6px; -webkit-appearance:none; background:rgba(255,255,255,0.02); border-radius:6px; outline:none }
+.slider::-webkit-slider-thumb{ -webkit-appearance:none; width:18px; height:18px; background:var(--accent); border-radius:50%; box-shadow:0 6px 18px rgba(124,60,255,0.08) }
+.slider-label{ display:flex; justify-content:space-between; font-size:12px; color:var(--muted) }
+
+/* sensi presets */
+.sensi{ display:flex; gap:8px; flex-wrap:wrap }
+.sensi button{ padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.03); background:transparent; color:var(--muted); font-weight:800; cursor:pointer }
+.sensi button.active{ background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#fff }
+
+/* footer controls */
+.controls{ display:flex; gap:10px; justify-content:flex-end; margin-top:14px }
+
+/* centered notification (modal style) */
+.center-notif{
+  position:fixed; left:50%; top:50%; transform:translate(-50%,-50%) scale(.98);
+  min-width:260px; padding:14px 18px; border-radius:12px; text-align:center;
+  background:var(--notif-bg); color:#fff; box-shadow:0 30px 80px rgba(0,0,0,0.6);
+  z-index:9999; opacity:0; pointer-events:none; transition:opacity .18s, transform .18s;
+}
+.center-notif.show{ opacity:1; transform:translate(-50%,-50%) scale(1); pointer-events:auto }
+
+/* loader box */
+.loader-box{
+  position:fixed;
+  left:50%; top:50%;
+  transform:translate(-50%,-50%);
+  background:rgba(20,20,30,0.98);
+  padding:20px 26px;
+  border-radius:14px;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+  z-index:99999;
+  box-shadow:0 20px 60px #00000066;
+}
+.spinner{
+  width:34px; height:34px;
+  border-radius:50%;
+  border:4px solid #7c3cff44;
+  border-top-color:#a85aff;
+  animation:spin 0.8s linear infinite;
+}
+@keyframes spin{ to{ transform:rotate(360deg); } }
+.loader-msg{ color:white; font-weight:800; font-size:14px; }
+.success-icon{
+  width:42px; height:42px;
+  background:linear-gradient(135deg,#7c3cff,#a85aff);
+  border-radius:50%;
+  display:flex; justify-content:center; align-items:center;
+  font-size:20px; color:white; box-shadow:0 0 20px #a85affaa;
+}
+
+/* small toast fallback top */
+.small-toast{ position:fixed; left:50%; transform:translateX(-50%); top:18px; padding:8px 12px; background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#fff; border-radius:8px; box-shadow:0 12px 36px rgba(124,60,255,0.06); z-index:9998; display:none }
+
+/* contact admin */
+.contact{ display:block; text-align:center; margin-top:18px; color:#a85aff; font-weight:900; text-decoration:none; }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<div class="container">
+  <div class="header" role="banner">
+    <div class="brand">
+      <div class="badge">M</div>
+      <div>
+        <div class="title">INSANITY PRO</div>
+        <div class="sub muted">Developer Mdzzxiters</div>
+      </div>
+    </div>
+    <div class="header-right" aria-live="polite">
+      <div class="muted">Device</div>
+      <b id="headerDeviceId">-</b>
+      <div id="headerDeviceMore" class="muted">-</div>
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="loginScreen" class="login-card" role="form" aria-label="Login">
+    <h2>Access Panel</h2>
+    <div class="lead">Masukkan Username, Password & License Key</div>
+
+    <div id="loginError" style="display:none;margin-bottom:10px;padding:10px;border-radius:8px;background:#ff000020;border:1px solid #ff000040;color:#ffb5b5;font-weight:700"></div>
+
+    <div class="field">
+      <label>Username</label>
+      <input id="username" placeholder="username..." autocomplete="off" />
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input id="password" type="password" placeholder="password..." autocomplete="new-password" />
+    </div>
+    <div class="field">
+      <label>License Key</label>
+      <input id="license" placeholder="License" />
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button id="loginBtn" class="btn btn-primary">ACCESS</button>
+      <button id="clearBtn" class="btn btn-ghost">Clear</button>
+    </div>
+  </div>
+
+  <!-- PANEL -->
+  <div id="panel" class="panel" aria-live="polite">
+    <h2>Features</h2>
+
+    <div class="grid" id="featureGrid">
+      <!-- Cards will be rendered by JS -->
+    </div>
+
+    <div class="controls">
+      <button id="applyBtn" class="btn btn-primary">⚡ Apply</button>
+      <button id="resetBtn" class="btn btn-ghost">Reset</button>
+      <button id="logoutBtn" class="btn btn-ghost">Logout</button>
+    </div>
+
+    <a class="contact" href="https://wa.me/6287833947151" target="_blank" rel="noopener">Whatsapp Admin</a>
+  </div>
+</div>
+
+<!-- Loader box -->
+<div id="loader" class="loader-box" aria-hidden="true">
+  <div id="loaderIcon" class="spinner"></div>
+  <div id="loaderMsg" class="loader-msg">Loading...</div>
+</div>
+
+<!-- Center notification -->
+<div id="centerNotif" class="center-notif" role="status" aria-live="polite"></div>
+<div id="smallToast" class="small-toast"></div>
+
+<script>
+/* ================= Device fingerprint ================= */
+function djb2Hash(str){
+  let h=5381; for(let i=0;i<str.length;i++){ h = ((h<<5)+h) + str.charCodeAt(i); h = h & 0xffffffff; } return (h>>>0).toString(16);
+}
+function getDeviceId(){
+  const nav = navigator;
+  const parts = [
+    nav.userAgent || '',
+    nav.platform || '',
+    screen.width + 'x' + screen.height,
+    navigator.hardwareConcurrency || '',
+    navigator.language || ''
+  ];
+  return djb2Hash(parts.join('||'));
+}
+
+/* ================= Soft-elegant sound using WebAudio ================= */
+const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+const audioCtx = new AudioContextClass();
+
+function softTone(frequency=420, duration=0.12, type='sine'){
+  try{
+    const now = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(frequency, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.08, now+0.02);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now);
+    o.frequency.exponentialRampToValueAtTime(frequency * 1.45, now + duration*0.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    setTimeout(()=>{ try{ o.stop(); o.disconnect(); g.disconnect(); }catch(e){} }, (duration+0.05)*1000);
+  }catch(e){}
+}
+function ensureAudio(){ if(audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{}); }
+function soundClick(){ ensureAudio(); softTone(420,0.09,'sine'); }
+function soundToggle(){ ensureAudio(); softTone(520,0.09,'sine'); }
+function soundSlider(){ ensureAudio(); softTone(360,0.06,'sine'); }
+function soundSuccess(){ ensureAudio(); softTone(760,0.12,'triangle'); setTimeout(()=>softTone(980,0.10,'sine'),140) }
+function soundError(){ ensureAudio(); softTone(220,0.16,'sawtooth') }
+
+/* ================ Loader / Success UI ================ */
+const loader = document.getElementById('loader');
+const loaderIcon = document.getElementById('loaderIcon');
+const loaderMsg = document.getElementById('loaderMsg');
+
+function showLoader(msg="Loading..."){
+  loaderIcon.className = 'spinner';
+  loaderIcon.innerHTML = '';
+  loaderMsg.textContent = msg;
+  loader.style.display = 'flex';
+}
+function showSuccess(msg="Success"){
+  loaderIcon.className = 'success-icon';
+  loaderIcon.innerHTML = '✔';
+  loaderMsg.textContent = msg;
+  setTimeout(()=> loader.style.display = 'none', 1000);
+}
+
+/* ================ Center notif fallback ================ */
+const centerNotif = document.getElementById('centerNotif');
+function showCenter(msg, ms=1600){
+  centerNotif.textContent = msg;
+  centerNotif.classList.add('show');
+  setTimeout(()=> centerNotif.classList.remove('show'), ms);
+}
+
+/* ================ License binding (localStorage) ================ */
+function loadBindings(){ try{ return JSON.parse(localStorage.getItem('insanity_bindings')||'{}'); }catch(e){return{}} }
+function saveBindings(obj){ localStorage.setItem('insanity_bindings', JSON.stringify(obj)); }
+function bindLicense(key, deviceId){ const b=loadBindings(); b[key]=deviceId; saveBindings(b); }
+function checkLicense(key, deviceId){ const b=loadBindings(); if(!b[key]) return 'new'; if(b[key]===deviceId) return 'valid'; return 'other'; }
+
+/* ================ UI & Features ================ */
+const FEATURES = [
+  { id:'pointer', name:'Pointer Speed', type:'slider', min:100, max:500, step:1, value:150, desc:'Kontrol kecepatan penunjuk' },
+  { id:'cache', name:'Delete Cache', type:'toggle', value:false, desc:'Bersihkan cache game & temporary files' },
+  { id:'boost', name:'Boost Performance', type:'toggle', value:false, desc:'Optimasi performa perangkat untuk gaming' },
+  { id:'delay', name:'Reduce Delay Touch', type:'toggle', value:false, desc:'Kurangi latency input sentuh' },
+  { id:'aim', name:'Aim Head', type:'slider', min:10, max:80, step:1, value:10, desc:'Kontrol intensitas aim kepala' },
+  { id:'highsens', name:'High Sensitivity', type:'toggle', value:false, desc:'Tingkatkan sensitivitas game' },
+  { id:'recoil', name:'Reduce Recoil', type:'toggle', value:false, desc:'Kurangi recoil senjata' },
+  { id:'sensi', name:'Sensitivity Levels', type:'preset', options:['X1','X2','X3','X4','X5'], selected:1, desc:'Preset sensitivity levels' }
+];
+
+const featureGrid = document.getElementById('featureGrid');
+const loginScreen = document.getElementById('loginScreen');
+const panel = document.getElementById('panel');
+const loginBtn = document.getElementById('loginBtn');
+const clearBtn = document.getElementById('clearBtn');
+const loginError = document.getElementById('loginError');
+const headerDeviceId = document.getElementById('headerDeviceId');
+const headerDeviceMore = document.getElementById('headerDeviceMore');
+
+/* Render features */
+function renderFeatures(){
+  featureGrid.innerHTML = '';
+  FEATURES.forEach(f=>{
+    const card = document.createElement('div'); card.className='card';
+    const title = document.createElement('div'); title.className='title'; title.textContent = f.name;
+    const desc = document.createElement('div'); desc.className='desc'; desc.textContent = f.desc || '';
+    card.appendChild(title); card.appendChild(desc);
+
+    if(f.type==='toggle'){
+      const row = document.createElement('div'); row.style.display='flex'; row.style.justifyContent='space-between'; row.style.alignItems='center';
+      const left = document.createElement('div'); left.style.fontSize='13px'; left.textContent = '';
+      const togg = document.createElement('div'); togg.className='toggle'; togg.dataset.id = f.id;
+      togg.tabIndex = 0;
+      const knob = document.createElement('div'); knob.className='knob';
+      togg.appendChild(knob);
+      if(f.value) togg.classList.add('on');
+      togg.addEventListener('click', ()=>{
+        ensureAudio();
+        togg.classList.toggle('on'); f.value = togg.classList.contains('on');
+        // show loading + success
+        showLoader('Applying...');
+        setTimeout(()=>{ showSuccess('Done'); }, 500);
+        soundToggle();
+      });
+      togg.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' ') { e.preventDefault(); togg.click(); }});
+      row.appendChild(left); row.appendChild(togg);
+      card.appendChild(row);
+    } else if(f.type==='slider'){
+      const label = document.createElement('div'); label.className='slider-label';
+      const lleft = document.createElement('div'); lleft.textContent = 'Value';
+      const lright = document.createElement('div'); lright.className='muted'; lright.id = f.id+'_val'; lright.textContent = f.value;
+      label.appendChild(lleft); label.appendChild(lright);
+      const slider = document.createElement('input'); slider.type='range'; slider.className='slider'; slider.min = f.min; slider.max = f.max; slider.step = f.step; slider.value = f.value; slider.id = f.id+'_slider';
+      slider.addEventListener('input', ()=>{
+        document.getElementById(f.id+'_val').textContent = slider.value;
+        f.value = Number(slider.value);
+        // show loading briefly and success
+        showLoader('Updating...');
+        setTimeout(()=>{ showSuccess('Saved'); }, 450);
+        soundSlider();
+      });
+      card.appendChild(label); card.appendChild(slider);
+    } else if(f.type==='preset'){
+      const wrap = document.createElement('div'); wrap.className='sensi';
+      f.options.forEach((opt, idx)=>{
+        const btn = document.createElement('button'); btn.textContent = opt; btn.dataset.idx = idx+1;
+        if(f.selected === idx+1) btn.classList.add('active');
+        btn.addEventListener('click', ()=>{
+          f.selected = Number(btn.dataset.idx);
+          wrap.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+          btn.classList.add('active');
+          showLoader('Updating...');
+          setTimeout(()=>{ showSuccess('Saved'); }, 400);
+          soundClick();
+        });
+        wrap.appendChild(btn);
+      });
+      card.appendChild(wrap);
+    }
+
+    featureGrid.appendChild(card);
+  });
+}
+
+/* ---------- DEVICE INFO (Enhanced iOS Accurate Version) ---------- */
+(async function fillDeviceInfo(){
+  function getIOSVersion(){
+    const ua = navigator.userAgent;
+    const match = ua.match(/OS (\d+)_/i);
+    return match ? match[1] : "Unknown";
+  }
+
+  function getDeviceModel(){
+    const ua = navigator.userAgent;
+    if (/iPhone/.test(ua)) {
+      const map = {
+        "iPhone12,1": "iPhone 11",
+        "iPhone12,3": "iPhone 11 Pro",
+        "iPhone12,5": "iPhone 11 Pro Max",
+        "iPhone13,2": "iPhone 12",
+        "iPhone13,3": "iPhone 12 Pro",
+        "iPhone13,4": "iPhone 12 Pro Max",
+        "iPhone14,5": "iPhone 13",
+        "iPhone14,2": "iPhone 13 Pro",
+        "iPhone14,3": "iPhone 13 Pro Max",
+        "iPhone15,2": "iPhone 14 Pro",
+        "iPhone15,3": "iPhone 14 Pro Max"
+      };
+      for (let key in map){
+        if (ua.includes(key)) return map[key];
+      }
+      return "iPhone (Unknown Model)";
+    }
+    return navigator.platform;
+  }
+
+  function getGPU(){
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    if(!gl) return "Not Available";
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : "Generic GPU";
+  }
+
+  const battery = await navigator.getBattery?.();
+  const batteryInfo = battery ? Math.round(battery.level * 100) + "%" : "—";
+
+  const info = [
+    ['Device Model', function getDeviceModel() {
+    const ua = navigator.userAgent;
+
+    const models = {
+
+        /* ============ iPhone XR – 2018 ============ */
+        "iPhone11,8": "iPhone XR",
+
+        /* ============ iPhone XS Series – 2018 ============ */
+        "iPhone11,2": "iPhone XS",
+        "iPhone11,4": "iPhone XS Max (China)",
+        "iPhone11,6": "iPhone XS Max",
+
+        /* ============ iPhone 11 Series – 2019 ============ */
+        "iPhone12,1": "iPhone 11",
+        "iPhone12,3": "iPhone 11 Pro",
+        "iPhone12,5": "iPhone 11 Pro Max",
+
+        /* ============ iPhone 12 Series – 2020 ============ */
+        "iPhone13,1": "iPhone 12 Mini",
+        "iPhone13,2": "iPhone 12",
+        "iPhone13,3": "iPhone 12 Pro",
+        "iPhone13,4": "iPhone 12 Pro Max",
+
+        /* ============ iPhone 13 Series – 2021 ============ */
+        "iPhone14,4": "iPhone 13 Mini",
+        "iPhone14,5": "iPhone 13",
+        "iPhone14,2": "iPhone 13 Pro",
+        "iPhone14,3": "iPhone 13 Pro Max",
+
+        /* ============ iPhone 14 Series – 2022 ============ */
+        "iPhone14,7": "iPhone 14",
+        "iPhone14,8": "iPhone 14 Plus",
+        "iPhone15,2": "iPhone 14 Pro",
+        "iPhone15,3": "iPhone 14 Pro Max",
+
+        /* ============ iPhone 15 Series – 2023 ============ */
+        "iPhone15,4": "iPhone 15",
+        "iPhone15,5": "iPhone 15 Plus",
+        "iPhone16,1": "iPhone 15 Pro",
+        "iPhone16,2": "iPhone 15 Pro Max",
+
+        /* ============ iPhone 16 Series – 2024 ============ */
+        "iPhone16,3": "iPhone 16",
+        "iPhone16,4": "iPhone 16 Plus",
+        "iPhone17,1": "iPhone 16 Pro",
+        "iPhone17,2": "iPhone 16 Pro Max",
+
+        /* ============ iPhone 17 Series – 2025 ============ */
+        "iPhone17,3": "iPhone 17",
+        "iPhone17,4": "iPhone 17 Plus",
+        "iPhone18,1": "iPhone 17 Pro",
+        "iPhone18,2": "iPhone 17 Pro Max"
+    };
+
+    // cek dari userAgent
+    for (const key in models) {
+        if (ua.includes(key)) return models[key];
+    }
+
+    // fallback
+    if (/iPhone/.test(ua)) return "iPhone (Unknown Model)";
+    if (/iPad/.test(ua)) return "iPad";
+    if (/Mac/.test(ua)) return "MacOS";
+    return navigator.platform;
+}
+()],
+    ['iOS Version', getIOSVersion()],
+    ['Safari Version', navigator.userAgent.match(/Version\/([\d\.]+)/)?.[1] || "Unknown"],
+    ['GPU', getGPU()],
+    ['User Agent', navigator.userAgent],
+    ['Screen', screen.width + ' x ' + screen.height],
+    ['Cores', navigator.hardwareConcurrency || '—'],
+    ['Memory (GB)', navigator.deviceMemory || '—'],
+    ['Battery', batteryInfo],
+    ['Language', navigator.language || '—']
+  ];
+
+  const el = document.getElementById('devInfo');
+  el.innerHTML = info
+    .map(i=>`<div style="display:flex;justify-content:space-between;padding:6px 0">
+      <div style="opacity:.8">${i[0]}</div>
+      <div style="font-weight:800">${i[1]}</div>
+    </div>`).join('');
+})();
+
+
+/* Login flow */
+loginBtn.addEventListener('click', async ()=>{
+  ensureAudio();
+  loginError.style.display = 'none';
+  const user = document.getElementById('username').value.trim();
+  const pass = document.getElementById('password').value.trim();
+  const license = document.getElementById('license').value.trim();
+  if(!user || !pass || !license){ loginError.style.display='block'; loginError.textContent = 'Lengkapi Username, Password, License Key!'; soundError(); return; }
+  if(user !== 'mdzz' || pass !== '14'){ loginError.style.display='block'; loginError.textContent = 'Username atau password salah!'; soundError(); return; }
+
+  const did = getDeviceId();
+  const status = checkLicense(license, did);
+  if(status === 'other'){ loginError.style.display='block'; loginError.textContent = 'License sudah dipakai di device lain!'; soundError(); return; }
+  if(status === 'new'){ bindLicense(license, did); }
+
+  // show loader then success then open panel
+  showLoader('Checking credentials...');
+  setTimeout(()=>{
+    showSuccess('Login Success');
+    soundSuccess();
+    setTimeout(()=>{
+      loginScreen.style.display = 'none';
+      renderFeatures();
+      panel.style.display = 'block';
+      fillHeaderDevice();
+      // save user/license for convenience (but do not auto-login)
+      localStorage.setItem('insanity_user', user);
+      localStorage.setItem('insanity_current', license);
+    }, 650);
+  }, 900);
+});
+
+/* Clear button */
+clearBtn.addEventListener('click', ()=>{
+  ensureAudio();
+  soundClick();
+  document.getElementById('username').value=''; document.getElementById('password').value=''; document.getElementById('license').value='';
+  loginError.style.display='none';
+});
+
+/* Panel controls */
+document.getElementById('applyBtn').addEventListener('click', ()=>{
+  ensureAudio();
+  showLoader('Applying settings...');
+
+  setTimeout(()=>{ 
+      showSuccess('Settings applied ✔'); 
+      soundSuccess();
+      localStorage.setItem('insanity_last_settings', JSON.stringify(FEATURES)); 
+
+      // >>> BUKA FREE FIRE OTOMATIS SETELAH NOTIF <<<
+      setTimeout(()=>{
+          window.location.href = "freefire://";
+      }, 700); // delay biar notif success keliatan
+  }, 900);
+});
+
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  ensureAudio();
+  // reset features to defaults
+  FEATURES.forEach(f=>{
+    if(f.type==='toggle') f.value = false;
+    if(f.type==='slider') f.value = f.min || 0;
+    if(f.type==='preset') f.selected = 1;
+  });
+  renderFeatures();
+  showLoader('Resetting...');
+  setTimeout(()=>{ showSuccess('Reset done'); soundClick(); }, 700);
+});
+
+document.getElementById('logoutBtn').addEventListener('click', ()=>{
+  ensureAudio();
+  showLoader('Signing out...');
+  setTimeout(()=>{ showSuccess('Signed out'); setTimeout(()=> location.reload(), 600); }, 700);
+});
+
+/* Prefill username/license if available but do not auto-login */
+window.addEventListener('load', ()=>{
+  fillHeaderDevice();
+  const savedUser = localStorage.getItem('insanity_user');
+  const savedLicense = localStorage.getItem('insanity_current');
+  if(savedUser) document.getElementById('username').value = savedUser;
+  if(savedLicense) document.getElementById('license').value = savedLicense;
+});
+
+/* Particle background (connected lines) */
+(function(){
+  const canvas = document.getElementById('bg');
+  const ctx = canvas.getContext('2d');
+  let w = canvas.width = innerWidth, h = canvas.height = innerHeight;
+  let pts = [];
+  let count = Math.max(40, Math.floor((w*h)/120000)); count = Math.min(120, count);
+  function init(){ pts = []; for(let i=0;i<count;i++){ pts.push({ x: Math.random()*w, y: Math.random()*h, vx:(Math.random()-0.5)*0.5, vy:(Math.random()-0.5)*0.5, r:Math.random()*1.6+0.6 }); } }
+  function loop(){
+    ctx.clearRect(0,0,w,h);
+    for(let i=0;i<pts.length;i++){
+      const a = pts[i];
+      for(let j=i+1;j<pts.length;j++){
+        const b = pts[j];
+        const dx = a.x-b.x, dy=a.y-b.y;
+        const d2 = dx*dx + dy*dy;
+        const maxD = w/6;
+        if(d2 < maxD*maxD){
+          const alpha = 0.12 * (1 - d2/(maxD*maxD));
+          ctx.strokeStyle = `rgba(124,60,255,${alpha})`;
+          ctx.beginPath();
+          const mx = (a.x+b.x)/2 + Math.sin((a.x+a.y+b.x+b.y)/120)*8;
+          const my = (a.y+b.y)/2 + Math.cos((a.x+a.y+b.x+b.y)/120)*8;
+          ctx.moveTo(a.x,a.y);
+          ctx.quadraticCurveTo(mx,my,b.x,b.y);
+          ctx.stroke();
+        }
+      }
+      ctx.fillStyle = 'rgba(124,60,255,0.9)';
+      ctx.beginPath(); ctx.arc(a.x,a.y,a.r,0,Math.PI*2); ctx.fill();
+      a.x += a.vx; a.y += a.vy;
+      if(a.x<0||a.x>w) a.vx *= -1;
+      if(a.y<0||a.y>h) a.vy *= -1;
+    }
+    requestAnimationFrame(loop);
+  }
+  addEventListener('resize', ()=>{ w = canvas.width = innerWidth; h = canvas.height = innerHeight; count = Math.max(30, Math.floor((w*h)/120000)); init(); });
+  init(); loop();
+})();
+
+/* helper sound wrappers (exposed earlier) kept for compatibility */
+function soundClick(){ ensureAudio(); softTone(420,0.09,'sine'); }
+function soundToggle(){ ensureAudio(); softTone(520,0.09,'sine'); }
+function soundSlider(){ ensureAudio(); softTone(360,0.06,'sine'); }
+function soundSuccess(){ ensureAudio(); softTone(760,0.12,'triangle'); setTimeout(()=>softTone(980,0.10,'sine'),140) }
+function soundError(){ ensureAudio(); softTone(220,0.16,'sawtooth') }
+</script>
+</body>
+</html>
